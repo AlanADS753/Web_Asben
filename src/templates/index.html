@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - ONG Asben</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <div id="tela-sucesso" class="hidden">
+            <div class="success-icon">✓</div>
+            <h2>Dados cadastrados!</h2>
+            <p>Obrigado por se cadastrar na ONG Asben.</p>
+            <button onclick="voltarAoFormulario()">Novo Cadastro</button>
+        </div>
+
+        <form id="cadastroForm" enctype="multipart/form-data">
+            <div class="logo">ONG ASBEN</div>
+            <h1>Cadastro de Beneficiário</h1>
+            
+            <div class="input-group">
+                <label for="nome">Nome Completo</label>
+                <input type="text" id="nome" name="nome" placeholder="Digite seu nome" required>
+            </div>
+
+            <div class="input-group">
+                <label for="cpf">CPF (Apenas números)</label>
+                <input type="text" id="cpf" name="cpf" placeholder="00000000000" required>
+            </div>
+
+            <div class="input-group">
+                <label for="data_nasc">Data de Nascimento</label>
+                <input type="date" id="data_nasc" name="data_nasc" required>
+            </div>
+
+            <div class="input-group">
+                <label for="foto">Foto da Carteirinha</label>
+                <input type="file" id="foto" name="foto" accept="image/*">
+            </div>
+
+            <button type="submit" id="btn-enviar">CADASTRAR</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('cadastroForm');
+        const telaSucesso = document.getElementById('tela-sucesso');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-enviar');
+            
+            btn.innerText = "Enviando para o servidor...";
+            btn.disabled = true;
+
+    
+            const formData = new FormData(form);
+
+            try {
+                
+                const response = await fetch('/cadastrar', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const resultado = await response.json();
+
+                if (response.ok && resultado.status === "sucesso") {
+                    
+                    form.reset();
+                    form.classList.add('hidden');
+                    telaSucesso.classList.remove('hidden');
+                } else {
+                    throw new Error(resultado.mensagem || "Erro desconhecido");
+                }
+
+            } catch (err) {
+                alert("Erro no servidor: " + err.message);
+            } finally {
+                btn.innerText = "CADASTRAR";
+                btn.disabled = false;
+            }
+        });
+
+        function voltarAoFormulario() {
+            telaSucesso.classList.add('hidden');
+            form.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
